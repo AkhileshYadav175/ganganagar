@@ -10,10 +10,6 @@ import { heroSlides, type HeroSlide } from "@/lib/heroSlides";
 import { whatsappUrl } from "@/lib/site";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
-import { scrollToHash } from "@/components/motion/SmoothScroll";
-import type { Lead } from "@/lib/leads";
-import HeroLeadForm from "./HeroLeadForm";
-import HeroThankYou from "./HeroThankYou";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -105,35 +101,24 @@ export default function Hero() {
   /** Slides whose photo is in the DOM (current, next and previous are loaded ahead). */
   const [mounted, setMounted] = useState<number[]>([0]);
   const [userPaused, setUserPaused] = useState(false);
+  /** True after the first slide change (the "Up next" card then keeps the old photo under its wipe) */
+  const [moved, setMoved] = useState(false);
+  /** True once a mouse is over the slide tabs: only then load their hover previews */
+  const [peek, setPeek] = useState(false);
   /** Tab hidden or hero scrolled out of view */
   const [offscreen, setOffscreen] = useState(false);
-  /** Set after the call-back form is sent: the hero shows the thank-you screen (same URL). */
-  const [lead, setLead] = useState<Lead | null>(null);
-  /** Someone is typing in the form: hold the current slide. */
-  const [formActive, setFormActive] = useState(false);
   const reduced = useSyncExternalStore(subscribeReduced, getReduced, () => false);
-  const playing = !userPaused && !offscreen && !reduced && !lead && !formActive;
+  const playing = !userPaused && !offscreen && !reduced;
 
-  /* Intro on first load + scroll parallax */
+  /* First load: the first slide's text is in the HTML and shows at once (no
+     entrance animation, so the page is readable from the first paint). Only the
+     photo settles from a slight zoom. Plus the scroll parallax. */
   useGSAP(
     () => {
-      const first = textRefs.current[0];
       const zoom = bgRefs.current[0]?.querySelector(".hs-zoom");
-      if (!first || !zoom) return;
-      const words = first.querySelectorAll(".hs-word");
-      const fades = [...first.querySelectorAll(".hs-fade"), ...gsap.utils.toArray<Element>(".hero-fade")];
+      if (!zoom || window.matchMedia(reducedQuery).matches) return;
 
-      if (window.matchMedia(reducedQuery).matches) {
-        gsap.set(words, { y: 0, yPercent: 0 });
-        gsap.set(fades, { opacity: 1, y: 0 });
-        return;
-      }
-
-      zoomRef.current = gsap.fromTo(zoom, { scale: 1.16 }, { scale: 1, duration: ZOOM, ease: "expo.out" });
-      gsap
-        .timeline({ defaults: { ease: "expo.out" } })
-        .to(words, { y: 0, duration: 1.2, stagger: 0.045 }, 0.15)
-        .to(fades, { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 0.55);
+      zoomRef.current = gsap.fromTo(zoom, { scale: 1.08 }, { scale: 1, duration: 1.6, ease: "expo.out" });
 
       gsap.to(".hero-parallax", {
         yPercent: 18,
@@ -152,6 +137,7 @@ export default function Hero() {
     zoomRef.current?.kill();
     activeRef.current = next;
     setActive(next);
+    setMoved(true);
     setMounted((m) => (m.includes(next) ? m : [...m, next]));
 
     const inBg = bgRefs.current[next];
@@ -221,16 +207,24 @@ export default function Hero() {
   const prev = () => goTo((activeRef.current - 1 + N) % N, -1);
   const pick = (i: number) => goTo(i, i > activeRef.current ? 1 : -1);
 
-  /* Load the next and previous photos once the page has loaded. */
+  /* Fetch the next slide's photo ahead, once the page has loaded and the browser is idle.
+     (Going back loads the previous photo on demand, behind its blur placeholder.) */
   useEffect(() => {
-    const ahead = [(active + 1) % N, (active - 1 + N) % N];
-    const add = () => setMounted((m) => (ahead.every((i) => m.includes(i)) ? m : [...new Set([...m, ...ahead])]));
-    if (document.readyState === "complete") {
-      const t = window.setTimeout(add, 250);
-      return () => window.clearTimeout(t);
-    }
-    window.addEventListener("load", add, { once: true });
-    return () => window.removeEventListener("load", add);
+    const ahead = (active + 1) % N;
+    const add = () => setMounted((m) => (m.includes(ahead) ? m : [...m, ahead]));
+    let idle = 0;
+    let timer = 0;
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(add, { timeout: 2000 });
+      else timer = window.setTimeout(add, 300);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (idle) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+    };
   }, [active]);
 
   /* Pause autoplay when the tab is hidden or the hero is scrolled away. */
@@ -254,15 +248,7 @@ export default function Hero() {
     };
   }, []);
 
-  /* Thank-you screen: bring the top of the hero into view (the form sits lower on phones). */
-  useEffect(() => {
-    if (!lead) return;
-    const el = root.current;
-    if (el && el.getBoundingClientRect().top < -10) scrollToHash("#top");
-  }, [lead]);
-
   const onPointerDown = (e: React.PointerEvent) => {
-    if (lead) return;
     if ((e.target as HTMLElement).closest("a, button, input, select, textarea")) return;
     swipe.current = { x: e.clientX, y: e.clientY };
   };
@@ -278,10 +264,13 @@ export default function Hero() {
     }
   };
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (lead || (e.target as HTMLElement).closest("input, select, textarea")) return;
+    if ((e.target as HTMLElement).closest("input, select, textarea")) return;
     if (e.key === "ArrowRight") next();
     if (e.key === "ArrowLeft") prev();
   };
+
+  const nextIdx = (active + 1) % N;
+  const upNext = heroSlides[nextIdx];
 
   return (
     <section ref={root} id="top" className="relative">
@@ -297,10 +286,7 @@ export default function Hero() {
         onKeyDown={onKeyDown}
         className="relative isolate touch-pan-y overflow-hidden bg-ink text-white"
       >
-        <h1 className="sr-only">
-          Taxi &amp; Tour Service in Sri Ganganagar: Delhi Airport Transfers, Char Dham, 4 Dham, 12 Jyotirlinga
-          and Ayodhya Yatras, Kashmir, Manali and Nainital Tours, and Wedding Cars
-        </h1>
+        <h1 className="sr-only">Taxi &amp; Tour Service in Sri Ganganagar, with Dedicated Delhi Airport Transfers</h1>
 
         {/* Background photos */}
         <div className="hero-parallax absolute inset-0 -z-10" aria-hidden>
@@ -323,100 +309,182 @@ export default function Hero() {
         </div>
         <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-ink/85 via-ink/45 to-ink/5" />
         <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-ink/65 via-transparent to-ink/90" />
-        {lead && <div className="pointer-events-none absolute inset-0 -z-10 bg-ink/65" />}
 
-        {lead && <HeroThankYou lead={lead} onBack={() => setLead(null)} />}
+        <div className="hero-content container-x flex min-h-[100svh] flex-col pb-36 pt-28 sm:pt-32 lg:pb-12">
+          <div className="grid flex-1 items-center gap-10 xl:grid-cols-[1fr_auto]">
+            {/* Slide text, stacked in one cell so the height never jumps */}
+            <div className="grid">
+              {heroSlides.map((s, i) => (
+                <div
+                  key={s.id}
+                  ref={(el) => {
+                    textRefs.current[i] = el;
+                  }}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${i + 1} of ${N}: ${s.tab}`}
+                  aria-hidden={i !== active}
+                  inert={i !== active}
+                  className={`col-start-1 row-start-1 max-w-3xl self-center ${i === 0 ? "" : "invisible"}`}
+                >
+                  <p className="hs-fade font-display text-sm font-semibold text-saffron-300 sm:text-base">
+                    {s.kicker}
+                  </p>
 
-        {/* Slide text + call-back form; controls below. Phones: text, controls, then the form. */}
-        <div
-          className={`hero-content container-x grid min-h-[100svh] grid-cols-1 content-center gap-y-8 pb-28 pt-28 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[1fr_auto] lg:gap-x-12 lg:pb-10 xl:gap-x-20 ${
-            lead ? "hidden" : ""
-          }`}
-        >
-          {/* Slide text, stacked in one cell so the height never jumps */}
-          <div className="grid lg:col-start-1 lg:row-start-1 lg:self-center">
-            {heroSlides.map((s, i) => (
-              <div
-                key={s.id}
-                ref={(el) => {
-                  textRefs.current[i] = el;
-                }}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${i + 1} of ${N}: ${s.tab}`}
-                aria-hidden={i !== active}
-                inert={i !== active}
-                className={`col-start-1 row-start-1 max-w-3xl self-center ${i === 0 ? "" : "invisible"}`}
-              >
-                <p className="hs-fade font-display text-sm font-semibold text-saffron-300 sm:text-base">
-                  {s.kicker}
-                </p>
+                  <h2 className="mt-3 text-[clamp(2.1rem,5vw,4.25rem)] font-semibold leading-[1.1] tracking-[-0.01em]">
+                    <span className="sr-only">
+                      {s.title} {s.accent}
+                    </span>
+                    <span aria-hidden>
+                      <Words text={s.title} />
+                      <br />
+                      <Words text={s.accent} className="text-saffron-300" />
+                    </span>
+                  </h2>
 
-                <h2 className="mt-3 text-[clamp(2.1rem,4.4vw,3.9rem)] font-semibold leading-[1.1] tracking-[-0.01em]">
-                  <span className="sr-only">
-                    {s.title} {s.accent}
-                  </span>
-                  <span aria-hidden>
-                    <Words text={s.title} />
-                    <br />
-                    <Words text={s.accent} className="text-saffron-300" />
-                  </span>
-                </h2>
+                  <p className="hs-fade mt-5 line-clamp-3 max-w-xl text-[15px] leading-relaxed text-white/80 sm:line-clamp-none sm:text-lg">
+                    {s.text}
+                  </p>
 
-                <p className="hs-fade mt-5 line-clamp-3 max-w-xl text-[15px] leading-relaxed text-white/80 sm:line-clamp-none sm:text-lg">
-                  {s.text}
-                </p>
-
-                <ul className="hs-fade mt-5 flex flex-wrap items-center gap-2 text-xs font-medium">
-                  <li className="inline-flex items-center gap-1.5 rounded-md bg-saffron px-3 py-1.5 font-semibold text-ink">
-                    <CalendarDays className="size-3.5" />
-                    {s.badge}
-                  </li>
-                  {s.stops.map((stop, j) => (
-                    <li
-                      key={stop}
-                      className={`items-center gap-1.5 rounded-md bg-black/35 px-3 py-1.5 ${
-                        j > 0 ? "hidden sm:inline-flex" : "inline-flex"
-                      }`}
-                    >
-                      <MapPin className="size-3 text-saffron-300" />
-                      {stop}
+                  <ul className="hs-fade mt-5 flex flex-wrap items-center gap-2 text-xs font-medium">
+                    <li className="inline-flex items-center gap-1.5 rounded-md bg-saffron px-3 py-1.5 font-semibold text-ink">
+                      <CalendarDays className="size-3.5" />
+                      {s.badge}
                     </li>
-                  ))}
-                </ul>
+                    {s.stops.map((stop, j) => (
+                      <li
+                        key={stop}
+                        className={`items-center gap-1.5 rounded-md bg-black/35 px-3 py-1.5 ${
+                          j > 0 ? "hidden sm:inline-flex" : "inline-flex"
+                        }`}
+                      >
+                        <MapPin className="size-3 text-saffron-300" />
+                        {stop}
+                      </li>
+                    ))}
+                  </ul>
 
-                <div className="hs-fade mt-7 hidden items-center gap-3 lg:flex">
-                  <button
-                    type="button"
-                    onClick={() => open({ subject: s.enquiry })}
-                    className="btn btn-light group !px-6 !py-3.5 text-[15px] sm:!px-7 sm:!py-4"
-                  >
-                    {s.cta}
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-                  </button>
-                  <a
-                    href={whatsappUrl(s.whatsapp)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="WhatsApp for a Quote"
-                    className="btn btn-glass size-[52px] !p-0 text-[15px] sm:size-auto sm:!px-7 sm:!py-4"
-                  >
-                    <WhatsAppIcon className="size-5" />
-                    <span className="hidden sm:inline">WhatsApp for a Quote</span>
-                  </a>
+                  <div className="hs-fade mt-7 flex items-center gap-3">
+                    {/* Main action: white sweeps over saffron, arrow swaps */}
+                    <button
+                      type="button"
+                      onClick={() => open({ subject: s.enquiry })}
+                      className="hx-hover relative isolate inline-flex items-center gap-3 overflow-hidden whitespace-nowrap rounded-lg border border-saffron bg-saffron py-1.5 pl-4 pr-1.5 font-display text-sm font-semibold text-ink transition-transform duration-200 active:scale-[0.97] sm:gap-5 sm:pl-6 sm:text-[15px]"
+                    >
+                      <span aria-hidden className="hx-fill bg-white" />
+                      {s.cta}
+                      <span aria-hidden className="hx-arrow size-10 rounded-md bg-ink text-white">
+                        <ArrowRight className="size-[18px]" />
+                        <ArrowRight className="size-[18px]" />
+                      </span>
+                    </button>
+                    {/* WhatsApp: icon tile on phones, outlined with label from sm */}
+                    <a
+                      href={whatsappUrl(s.whatsapp)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="WhatsApp for a Quote"
+                      className="hx-hover relative isolate inline-flex size-[54px] shrink-0 items-center justify-center gap-3 overflow-hidden whitespace-nowrap rounded-lg bg-whatsapp font-display text-[15px] font-semibold text-white transition-[color,transform] duration-300 active:scale-[0.97] sm:size-auto sm:border sm:border-white/40 sm:bg-black/25 sm:py-1.5 sm:pl-1.5 sm:pr-5 sm:hover:text-ink"
+                    >
+                      <span aria-hidden className="hx-fill hidden bg-white sm:block" />
+                      <span className="grid place-items-center rounded-md sm:size-10 sm:bg-whatsapp sm:text-white">
+                        <WhatsAppIcon className="size-6 sm:size-5" />
+                      </span>
+                      <span className="hidden sm:inline">WhatsApp for a Quote</span>
+                    </a>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+
+            {/* Up next (large screens): the next photo wipes in with each slide change */}
+            <button
+              type="button"
+              onClick={next}
+              aria-label={`Next: ${upNext.title} ${upNext.accent}`}
+              className="hx-hover group hidden w-[17.5rem] self-end text-left xl:block"
+            >
+              <span className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-ink-2 ring-1 ring-white/15">
+                {/* What the card showed before (the slide now on screen) stays under the wipe */}
+                {moved && (
+                  <Image src={heroSlides[active].image} alt="" fill sizes="280px" className="object-cover" />
+                )}
+                <span key={nextIdx} className="hx-wipe absolute inset-0 overflow-hidden">
+                  <span className="absolute inset-0">
+                    <Image
+                      src={upNext.image}
+                      alt=""
+                      fill
+                      sizes="280px"
+                      className="object-cover transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-105"
+                    />
+                  </span>
+                </span>
+                <span className="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-ink/90 via-ink/40 to-transparent" />
+                <span className="absolute inset-x-4 bottom-4 flex items-end gap-3">
+                  <span key={`t-${nextIdx}`} className="hs-pop min-w-0 flex-1 [animation-delay:0.45s]">
+                    <span className="block font-display text-xs font-semibold tabular-nums text-white/70">
+                      Up next · {pad(nextIdx)} / {pad(N - 1)}
+                    </span>
+                    <span className="mt-1.5 block truncate font-display text-[15px] font-semibold">
+                      {upNext.title.replace(/,$/, "")}
+                    </span>
+                    <span className="block truncate text-sm font-semibold text-saffron-300">{upNext.accent}</span>
+                  </span>
+                  <span aria-hidden className="hx-arrow size-9 shrink-0 rounded-md bg-white text-ink">
+                    <ArrowRight className="size-4" />
+                    <ArrowRight className="size-4" />
+                  </span>
+                </span>
+              </span>
+            </button>
           </div>
 
-          {/* Controls: counter, progress tabs, arrows */}
-          <div className="hero-fade flex items-center gap-3 sm:gap-6 lg:col-span-2 lg:row-start-2">
-            <p className="hidden shrink-0 tabular-nums sm:block" aria-live="polite">
-              <span className="text-3xl font-semibold">{pad(active)}</span>
-              <span className="text-sm text-white/50"> / {pad(N - 1)}</span>
-            </p>
+          {/* Slide navigator: counter, tabs with progress, arrows */}
+          <div className="hero-fade mt-9 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/15 pt-4 lg:mt-12 lg:flex-nowrap lg:items-stretch lg:gap-x-8 lg:pt-0">
+            {/* Counter: the digits roll like an odometer */}
+            <div className="min-w-0 flex-1 lg:flex-none lg:pt-5">
+              <p aria-live={playing ? "off" : "polite"} className="flex items-baseline gap-1.5 font-display tabular-nums">
+                <span className="sr-only">
+                  Slide {active + 1} of {N}: {heroSlides[active].tab}
+                </span>
+                <span aria-hidden className="relative block h-[1em] overflow-hidden text-[28px] font-semibold leading-none sm:text-[34px]">
+                  <span
+                    className="block transition-transform duration-700 ease-[var(--ease-expo)]"
+                    style={{ transform: `translateY(${-active}em)` }}
+                  >
+                    {heroSlides.map((s, i) => (
+                      <span key={s.id} className="block h-[1em]">
+                        {pad(i)}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+                <span aria-hidden className="text-sm text-white/45">
+                  / {pad(N - 1)}
+                </span>
+              </p>
+              {/* Current slide name (phones and tablets; the tabs show it on large screens) */}
+              <p aria-hidden className="mt-1.5 overflow-hidden lg:hidden">
+                <span key={active} className="hx-roll block truncate font-display text-[13px] font-semibold text-saffron-300">
+                  {heroSlides[active].tab}
+                </span>
+              </p>
+            </div>
 
-            <div className="flex min-w-0 flex-1 gap-1.5 sm:gap-3">
+            {/* Tabs. Large screens: one thin line across, the active stretch fills in saffron,
+                a highlight slides behind the active tab, and hovering shows the photo. */}
+            <div
+              className="relative order-last grid w-full grid-cols-8 gap-1.5 lg:order-none lg:w-auto lg:min-w-0 lg:flex-1 lg:gap-0"
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") setPeek(true);
+              }}
+            >
+              <span
+                aria-hidden
+                className="absolute inset-y-0 left-0 hidden rounded-b-md bg-white/[0.07] transition-transform duration-700 ease-[var(--ease-expo)] lg:block"
+                style={{ width: `${100 / N}%`, transform: `translateX(${active * 100}%)` }}
+              />
               {heroSlides.map((s, i) => (
                 <button
                   key={s.id}
@@ -424,14 +492,19 @@ export default function Hero() {
                   onClick={() => pick(i)}
                   aria-label={`Show slide ${i + 1}: ${s.tab}`}
                   aria-current={i === active ? "true" : undefined}
-                  className="group min-w-0 flex-1 py-3 text-left"
+                  className="group/tab relative min-w-0 py-2.5 text-left lg:flex lg:flex-col lg:justify-start lg:px-3 lg:pb-4 lg:pt-5"
                 >
-                  <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/20">
+                  {/* Progress: own bar on phones, part of the top line on large screens */}
+                  <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/20 lg:absolute lg:inset-x-0 lg:-top-px lg:h-0.5 lg:rounded-none lg:bg-transparent">
                     <span
                       key={i === active ? `on-${active}` : "off"}
                       onAnimationEnd={i === active && playing ? next : undefined}
-                      className={`absolute inset-0 origin-left rounded-full bg-saffron ${
-                        i === active ? (reduced ? "" : "hs-progress") : i < active ? "" : "scale-x-0"
+                      className={`absolute inset-0 origin-left ${
+                        i === active
+                          ? `bg-saffron ${reduced ? "" : "hs-progress"}`
+                          : i < active
+                            ? "bg-white/60"
+                            : "scale-x-0"
                       }`}
                       style={
                         i === active && !reduced
@@ -440,52 +513,75 @@ export default function Hero() {
                       }
                     />
                   </span>
-                  <span
-                    className={`mt-2.5 hidden truncate text-[13px] font-medium transition-colors lg:block ${
-                      i === active ? "text-white" : "text-white/50 group-hover:text-white/90"
-                    }`}
-                  >
-                    {s.tab}
+                  <span className="hidden lg:block">
+                    <span
+                      className={`block font-display text-xs font-semibold tabular-nums transition-colors duration-300 ${
+                        i === active ? "text-saffron-300" : "text-white/40"
+                      }`}
+                    >
+                      {pad(i)}
+                    </span>
+                    <span
+                      className={`mt-1 line-clamp-2 text-xs font-semibold leading-snug transition-colors duration-300 xl:text-[13px] ${
+                        i === active ? "text-white" : "text-white/55 group-hover/tab:text-white"
+                      }`}
+                    >
+                      {s.tab}
+                    </span>
                   </span>
+                  {/* Photo preview on hover (mouse only, mounted on first hover) */}
+                  {peek && i !== active && (
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute bottom-full left-0 z-10 mb-3 hidden w-44 translate-y-2 opacity-0 transition duration-300 ease-[var(--ease-expo)] group-hover/tab:translate-y-0 group-hover/tab:opacity-100 lg:block"
+                    >
+                      <span className="relative block aspect-[16/10] overflow-hidden rounded-md bg-ink-2 shadow-lg ring-1 ring-white/20">
+                        <Image src={s.image} alt="" fill sizes="176px" className="object-cover" />
+                      </span>
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            {/* Arrows: one joined group, the arrow swaps on hover and press */}
+            <div className="flex shrink-0 self-center overflow-hidden rounded-lg border border-white/20 bg-black/25">
               {!reduced && (
                 <button
                   type="button"
                   onClick={() => setUserPaused((p) => !p)}
                   aria-label={userPaused ? "Play slideshow" : "Pause slideshow"}
-                  className="grid size-10 place-items-center rounded-full border border-white/25 bg-white/10 transition hover:bg-white/20"
+                  className="grid size-11 place-items-center transition-colors duration-300 hover:bg-white hover:text-ink active:bg-white/20"
                 >
-                  {userPaused ? <Play className="size-4" /> : <Pause className="size-4" />}
+                  <span key={userPaused ? "play" : "pause"} className="hs-pop grid">
+                    {userPaused ? <Play className="size-4" /> : <Pause className="size-4" />}
+                  </span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={prev}
                 aria-label="Previous slide"
-                className="grid size-10 place-items-center rounded-full border border-white/25 bg-white/10 transition hover:bg-white/20 sm:size-11"
+                className="hx-hover grid size-11 place-items-center border-l border-white/20 transition-colors duration-300 hover:bg-white hover:text-ink active:bg-white/20"
               >
-                <ArrowLeft className="size-4" />
+                <span aria-hidden className="hx-arrow" data-dir="prev">
+                  <ArrowLeft className="size-[18px]" />
+                  <ArrowLeft className="size-[18px]" />
+                </span>
               </button>
               <button
                 type="button"
                 onClick={next}
                 aria-label="Next slide"
-                className="grid size-10 place-items-center rounded-full bg-white text-ink transition hover:scale-105 sm:size-11"
+                className="hx-hover grid size-11 place-items-center bg-saffron text-ink transition-colors duration-300 hover:bg-white active:bg-saffron-600"
               >
-                <ArrowRight className="size-4" />
+                <span aria-hidden className="hx-arrow">
+                  <ArrowRight className="size-[18px]" />
+                  <ArrowRight className="size-[18px]" />
+                </span>
               </button>
             </div>
           </div>
-
-          <HeroLeadForm
-            onDone={setLead}
-            onActiveChange={setFormActive}
-            className="hero-fade lg:col-start-2 lg:row-start-1 lg:self-center"
-          />
         </div>
       </div>
     </section>

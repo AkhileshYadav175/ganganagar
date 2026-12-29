@@ -1,19 +1,19 @@
 import type { StaticImageData } from "next/image";
 
 // Real photos of our own vehicles
-import travellerFront from "@/assets/images/fleet/traveller-front.jpg";
-import travellerInterior from "@/assets/images/fleet/traveller-interior.jpg";
-import travellerRear from "@/assets/images/fleet/traveller-rear.jpg";
-import urbania from "@/assets/images/fleet/urbania-ganganagar.jpg";
-import urbaniaLineup from "@/assets/images/fleet/urbania-lineup.jpg";
-import office from "@/assets/images/fleet/office.jpg";
-import kia from "@/assets/images/fleet/kia-carens.jpg";
-import sevenSeater from "@/assets/images/fleet/seven-seater.jpg";
-import innova from "@/assets/images/hd/innova-crysta.jpg"; // Stock HD Innova (Unsplash), chosen by the owner
+import travellerFront from "@/assets/images/fleet/traveller-front.webp";
+import travellerInterior from "@/assets/images/fleet/traveller-interior.webp";
+import travellerRear from "@/assets/images/fleet/traveller-rear.webp";
+import urbania from "@/assets/images/fleet/urbania-ganganagar.webp";
+import urbaniaLineup from "@/assets/images/fleet/urbania-lineup.webp";
+import office from "@/assets/images/fleet/office.webp";
+import kia from "@/assets/images/fleet/kia-carens.webp";
+import sevenSeater from "@/assets/images/fleet/seven-seater.webp";
+import innova from "@/assets/images/hd/innova-crysta.webp"; // Stock HD Innova (Unsplash), chosen by the owner
 // ⚠️ Stock photos: replace with photos of your own sedan
-import sedan from "@/assets/images/sedan.jpg";
-import roadSuv from "@/assets/images/road-suv.jpg";
-import airportLanding from "@/assets/images/hero/hero-airport.jpg";
+import sedan from "@/assets/images/sedan.webp";
+import roadSuv from "@/assets/images/road-suv.webp";
+import airportLanding from "@/assets/images/hero/hero-airport.webp";
 
 /**
  * Vehicle detail pages (content from 09-Vehicle-Fleet-Pages.md).
@@ -93,10 +93,10 @@ export const vehicles: Record<VehicleSlug, VehicleDetail> = {
       note: "Seating layouts (2×1 “maharaja” or 2×2) and features vary by vehicle. Tell us your group size and we'll confirm the configuration and send photos of the exact vehicle before you book.",
     },
     uses: [
-      { title: "Delhi Airport groups", text: "Families flying together, students heading abroad.", href: "/#airport" },
-      { title: "Char Dham & pilgrimages", text: "A steady ride for long mountain routes.", href: "/#tours" },
-      { title: "Weddings", text: "Guest pickups, baraat and outstation wedding travel." },
-      { title: "Hill holidays", text: "Manali, Kashmir and Nainital with the whole group.", href: "/#tours" },
+      { title: "Delhi Airport groups", text: "Families flying together, students heading abroad.", href: "/sri-ganganagar-to-delhi-airport-taxi/" },
+      { title: "Char Dham & pilgrimages", text: "A steady ride for long mountain routes.", href: "/char-dham-yatra-package/" },
+      { title: "Weddings", text: "Guest pickups, baraat and outstation wedding travel.", href: "/wedding-car-rental/" },
+      { title: "Hill holidays", text: "Manali, Kashmir and Nainital with the whole group.", href: "/tour-packages/" },
       { title: "Group transportation", text: "Schools, coaching institutes, offices and associations." },
     ],
     pricing: [
@@ -170,9 +170,9 @@ export const vehicles: Record<VehicleSlug, VehicleDetail> = {
       note: "Force Motors offers the Urbania in several variants and features differ between them. Ask us for the exact seat count and photos of the vehicle before you book.",
     },
     uses: [
-      { title: "Delhi Airport group transfers", text: "7–8 hours in more comfort.", href: "/#airport" },
-      { title: "Char Dham Yatra", text: "Long days on mountain roads.", href: "/#tours" },
-      { title: "Weddings", text: "A smart vehicle for close family and VIP guests." },
+      { title: "Delhi Airport group transfers", text: "7–8 hours in more comfort.", href: "/sri-ganganagar-to-delhi-airport-taxi/" },
+      { title: "Char Dham Yatra", text: "Long days on mountain roads.", href: "/char-dham-yatra-package/" },
+      { title: "Weddings", text: "A smart vehicle for close family and VIP guests.", href: "/wedding-car-rental/" },
       { title: "Corporate trips", text: "Client visits and team travel." },
     ],
     pricing: [
@@ -208,7 +208,7 @@ export const vehicles: Record<VehicleSlug, VehicleDetail> = {
     metaTitle: "Innova & 7-Seater Car on Rent in Sri Ganganagar",
     metaDescription:
       "Toyota Innova and 7-seater cars on rent in Sri Ganganagar for families, airport drops and outstation trips. Chauffeur-driven. Call or WhatsApp for a quote.",
-    titleLead: "Innova & 7-Seater Car on Rent",
+    titleLead: "Innova and 7-Seater Car on Rent",
     titleAccent: "in Sri Ganganagar",
     heroText:
       "The family car for long roads. A Toyota Innova or 7-seater gives three rows of seating, room for elders and enough boot space for most airport trips, all with a driver.",
@@ -231,10 +231,10 @@ export const vehicles: Record<VehicleSlug, VehicleDetail> = {
       { title: "Other 7-seaters", text: "An economical option for shorter trips. Ask what's available on your date." },
     ],
     uses: [
-      { title: "Delhi Airport family drops", text: "Room for elders and international luggage.", href: "/#airport" },
-      { title: "Hill holidays", text: "Kashmir, Manali and Nainital road trips.", href: "/#tours" },
-      { title: "Pilgrimages for small groups", text: "Char Dham, Ayodhya and Jyotirlinga yatras.", href: "/#tours" },
-      { title: "Weddings", text: "The family car for elders and VIP guests." },
+      { title: "Delhi Airport family drops", text: "Room for elders and international luggage.", href: "/sri-ganganagar-to-delhi-airport-taxi/" },
+      { title: "Hill holidays", text: "Kashmir, Manali and Nainital road trips.", href: "/tour-packages/" },
+      { title: "Pilgrimages for small groups", text: "Char Dham, Ayodhya and Jyotirlinga yatras.", href: "/tour-packages/#pilgrimage" },
+      { title: "Weddings", text: "The family car for elders and VIP guests.", href: "/wedding-car-rental/" },
       { title: "Business travel", text: "Travel with colleagues in comfort." },
     ],
     pricing: [
@@ -295,9 +295,9 @@ export const vehicles: Record<VehicleSlug, VehicleDetail> = {
       { title: "Right-sized", text: "Ideal for couples, solo business travellers and small families." },
     ],
     uses: [
-      { title: "Delhi Airport", text: "Couples and solo travellers with 2–3 bags.", href: "/#airport" },
-      { title: "Delhi city", text: "Hospitals, stations, visa centres and offices." },
-      { title: "Outstation routes", text: "One-way drops and round trips across north India." },
+      { title: "Delhi Airport", text: "Couples and solo travellers with 2–3 bags.", href: "/sri-ganganagar-to-delhi-airport-taxi/" },
+      { title: "Delhi city", text: "Hospitals, stations, visa centres and offices.", href: "/sri-ganganagar-to-delhi-taxi/" },
+      { title: "Outstation routes", text: "One-way drops and round trips across north India.", href: "/outstation-taxi/" },
       { title: "Local business & family visits", text: "Functions and meetings nearby." },
     ],
     pricing: [

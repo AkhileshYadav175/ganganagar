@@ -1,22 +1,46 @@
-/** Text logo. Swap for the real logo file once it's available. */
-export default function Logo({ light = false }: { light?: boolean }) {
+"use client";
+// Client component on purpose: the Footer (a server component) then sends only a
+// reference in the RSC payload instead of a second copy of the path data.
+
+import { monogramNavy, monogramOrange, viewBoxes, wordmark } from "./logoPaths";
+
+const ORANGE = "#FF6C04";
+
+/**
+ * Brand logo. Navy parts use currentColor so they turn white on dark backgrounds;
+ * the orange swoosh stays orange.
+ * - default: mark + wordmark side by side (navbar)
+ * - stacked: the full logo as supplied, mark above the wordmark (footer)
+ */
+export default function Logo({ light = false, stacked = false }: { light?: boolean; stacked?: boolean }) {
+  const color = `transition-colors duration-300 ${light ? "text-white" : "text-[#001D3D]"}`;
+
+  const mark = (
+    <>
+      {monogramNavy.map((d) => (
+        <path key={d.length} fill="currentColor" d={d} />
+      ))}
+      <path fill={ORANGE} fillRule="evenodd" d={monogramOrange} />
+    </>
+  );
+
+  if (stacked) {
+    return (
+      <svg viewBox={viewBoxes.stacked} width="969" height="599" className={`h-auto w-52 ${color}`} role="img" aria-label="Ganganagar Tour and Travels">
+        {mark}
+        <path fill="currentColor" fillRule="evenodd" d={wordmark} />
+      </svg>
+    );
+  }
+
   return (
-    <span className="flex items-center gap-2.5">
-      <span className="grid size-9 place-items-center rounded-full bg-saffron text-white shadow-sm">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="size-[18px]" aria-hidden>
-          <path d="M3 17h2m14 0h2M5 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm10 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM5 17V11l2-5h10l2 5v6M5 11h14" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-      <span className="leading-none">
-        <span className={`block text-[15px] font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}>
-          Ganganagar
-        </span>
-        <span
-          className={`block text-[12px] font-medium ${light ? "text-white/75" : "text-ink/60"}`}
-        >
-          Tour &amp; Travels
-        </span>
-      </span>
+    <span className={`flex items-center gap-2 sm:gap-2.5 lg:gap-2 xl:gap-2.5 ${color}`}>
+      <svg viewBox={viewBoxes.monogram} width="504" height="381" className="h-9 w-auto sm:h-10 lg:h-9 xl:h-11" aria-hidden>
+        {mark}
+      </svg>
+      <svg viewBox={viewBoxes.wordmark} width="969" height="194" className="h-[30px] w-auto sm:h-[33px] lg:h-7 xl:h-9" aria-hidden>
+        <path fill="currentColor" fillRule="evenodd" d={wordmark} />
+      </svg>
     </span>
   );
 }

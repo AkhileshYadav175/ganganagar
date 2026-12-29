@@ -161,21 +161,6 @@ h4 {
 .js [data-reveal="scale"] {
   transform: scale(0.94);
 }
-.js .hero-word {
-  transform: translateY(110%);
-}
-.js .hero-fade {
-  opacity: 0;
-  transform: translateY(24px);
-}
-/* Hero slider: first slide's text animates in on load */
-.js .hs-word {
-  transform: translateY(110%);
-}
-.js .hs-fade {
-  opacity: 0;
-  transform: translateY(24px);
-}
 [data-draw] {
   transform-origin: left center;
 }
@@ -219,12 +204,6 @@ h4 {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@keyframes heroZoom {
-  from {
-    transform: scale(1.15);
   }
 }
 
@@ -281,4 +260,252 @@ h4 {
   animation-name: hsProgress;
   animation-timing-function: linear;
   animation-fill-mode: both;
+}
+.hs-pop {
+  animation: fadeUp 0.6s var(--ease-expo) both;
+}
+
+/* ---------------------------------------------------------------- */
+/* Hero controls: transform-only hover and press motion              */
+/* ---------------------------------------------------------------- */
+/* A colour layer that sweeps across a button on hover (parent: .hx-hover,
+   relative, isolate, overflow-hidden). */
+.hx-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.6s var(--ease-expo);
+}
+/* Two stacked arrows: on hover the first leaves, the second arrives. */
+.hx-arrow {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.hx-arrow > * {
+  grid-area: 1 / 1;
+  transition: transform 0.5s var(--ease-expo);
+}
+.hx-arrow > :last-child {
+  transform: translateX(-180%);
+}
+.hx-arrow[data-dir="prev"] > :last-child {
+  transform: translateX(180%);
+}
+@media (hover: hover) {
+  .hx-hover:hover .hx-fill {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  .hx-hover:hover .hx-arrow > :first-child {
+    transform: translateX(180%);
+  }
+  .hx-hover:hover .hx-arrow[data-dir="prev"] > :first-child {
+    transform: translateX(-180%);
+  }
+  .hx-hover:hover .hx-arrow > :last-child {
+    transform: none;
+  }
+}
+/* Same motion for keyboard focus and for a finger press on phones */
+.hx-hover:focus-visible .hx-fill {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.hx-hover:is(:focus-visible, :active) .hx-arrow > :first-child {
+  transform: translateX(180%);
+}
+.hx-hover:is(:focus-visible, :active) .hx-arrow[data-dir="prev"] > :first-child {
+  transform: translateX(-180%);
+}
+.hx-hover:is(:focus-visible, :active) .hx-arrow > :last-child {
+  transform: none;
+}
+
+/* "Up next" photo: wipes in with the same timing as the big slide change */
+@keyframes hxWipe {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes hxWipeInner {
+  from {
+    transform: translateX(-55%);
+  }
+}
+.hx-wipe {
+  animation: hxWipe 1.05s cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+.hx-wipe > * {
+  animation: hxWipeInner 1.05s cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+
+/* Slide counter digit: rolls up like an odometer */
+@keyframes hxRoll {
+  from {
+    transform: translateY(100%);
+  }
+}
+.hx-roll {
+  animation: hxRoll 0.7s var(--ease-expo) both;
+}
+
+/* ---------------------------------------------------------------- */
+/* Long-form content (service, tour and blog pages from Markdown)    */
+/* ---------------------------------------------------------------- */
+.prose-site {
+  color: rgb(11 26 43 / 0.78);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.prose-site > * + * {
+  margin-top: 1.25rem;
+}
+.prose-site h2 {
+  margin-top: 3.25rem;
+  color: var(--color-ink);
+  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  scroll-margin-top: 6.5rem;
+}
+.prose-site h3 {
+  margin-top: 2.25rem;
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  scroll-margin-top: 6.5rem;
+}
+.prose-site > :first-child {
+  margin-top: 0;
+}
+.prose-site h2 + *,
+.prose-site h3 + * {
+  margin-top: 0.9rem;
+}
+.prose-site strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.prose-site a {
+  color: var(--color-teal);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(15 111 106 / 0.35);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.prose-site a:hover {
+  text-decoration-color: currentColor;
+}
+.prose-site ul,
+.prose-site ol {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 0;
+  list-style: none;
+}
+.prose-site ul > li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+.prose-site ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 0.72em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-saffron);
+}
+.prose-site ol {
+  counter-reset: step;
+}
+.prose-site ol > li {
+  position: relative;
+  padding-left: 2.6rem;
+  counter-increment: step;
+}
+.prose-site ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.1rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: white;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.prose-site li[id] {
+  scroll-margin-top: 6.5rem;
+}
+.prose-site .table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgb(11 26 43 / 0.1);
+  border-radius: 1rem;
+  background: white;
+}
+.prose-site table {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.prose-site th {
+  background: var(--color-ink);
+  color: white;
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: left;
+}
+.prose-site th,
+.prose-site td {
+  padding: 0.85rem 1rem;
+  vertical-align: top;
+}
+.prose-site tbody tr + tr td {
+  border-top: 1px solid rgb(11 26 43 / 0.08);
+}
+.prose-site tbody tr:nth-child(even) td {
+  background: rgb(246 242 234 / 0.55);
+}
+.prose-site .not-prose {
+  color: var(--color-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.prose-site .not-prose a {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+.prose-site .not-prose ul,
+.prose-site .not-prose ol {
+  display: revert;
+  gap: revert;
+}
+.prose-site .not-prose li {
+  padding-left: 0;
+}
+.prose-site .not-prose li::before {
+  content: none;
+}
+/* Two-column tables wrap on phones; wider ones scroll inside their box. */
+.prose-site table[data-cols="2"] {
+  min-width: 0;
 }

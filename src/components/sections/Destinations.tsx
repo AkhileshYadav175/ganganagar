@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CalendarDays, Lotus, Mountain } from "@/components/ui/icons";
+import { ArrowLeft, ArrowRight, Car, Lotus, Mountain } from "@/components/ui/icons";
 import { destinations } from "@/lib/content";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 const N = destinations.length;
@@ -18,20 +18,21 @@ function offsetOf(i: number, active: number) {
 }
 
 export default function Destinations() {
-  const { open } = useEnquiry();
   const [active, setActive] = useState(2);
-  const [filter, setFilter] = useState<"All" | "Hills" | "Pilgrimage">("All");
   const [paused, setPaused] = useState(false);
   /** Only autoplay while the carousel is on screen (saves work while scrolling). */
   const [inView, setInView] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const drag = useRef<{ x: number; moved: boolean } | null>(null);
-  const [vw, setVw] = useState(1200);
+  const trackRef = useRef<HTMLDivElement>(null);
+  /** Finger / mouse drag: the cards follow the pointer, then settle on the nearest card. */
+  const drag = useRef<{ x: number; y: number; dx: number; moved: boolean; id: number } | null>(null);
+  const resumeTimer = useRef(0);
+  const [vp, setVp] = useState({ w: 1200, h: 900 });
 
   const go = useCallback((dir: number) => setActive((a) => (a + dir + N) % N), []);
 
   useEffect(() => {
-    const onResize = () => setVw(window.innerWidth);
+    const onResize = () => setVp({ w: window.innerWidth, h: window.innerHeight });
     onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -43,9 +44,18 @@ export default function Destinations() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => {
       if (!document.hidden) go(1);
-    }, 4500);
+    }, 5000);
     return () => window.clearInterval(id);
-  }, [paused, inView, go]);
+  }, [paused, inView, go, active]);
+
+  useEffect(() => () => window.clearTimeout(resumeTimer.current), []);
+
+  const setDrag = (px: number, dragging: boolean) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.style.setProperty("--drag", `${px}px`);
+    el.dataset.dragging = String(dragging);
+  };
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -55,17 +65,30 @@ export default function Destinations() {
     return () => io.disconnect();
   }, []);
 
-  const pickFilter = (f: typeof filter) => {
-    setFilter(f);
-    if (f !== "All") {
-      const idx = destinations.findIndex((d) => d.kind === f);
-      if (idx >= 0) setActive(idx);
-    }
-  };
+  // Card size follows the screen height, so heading, cards and arrows fit on one screen.
+  const phone = vp.w < 640;
+  const cardH = Math.round(phone ? Math.min(400, Math.max(330, vp.h - 330)) : Math.min(440, Math.max(320, vp.h - 420)));
+  const cardW = Math.round(Math.min(cardH * 0.74, vp.w * 0.72));
+  /** Distance of the 1st and 2nd card on each side from the centre (side cards tuck behind). */
+  const slot = [0, cardW * 0.8, cardW * 1.45];
+  const gap = slot[1];
 
-  // Card geometry depends on screen width.
-  const cardW = vw < 640 ? Math.min(vw * 0.72, 300) : vw < 1024 ? 300 : 340;
-  const gap = vw < 640 ? cardW * 0.62 : cardW * 0.78;
+  const endDrag = (cancelled: boolean) => {
+    const d = drag.current;
+    if (!d) return;
+    if (d.moved && !cancelled) {
+      // Settle on the card closest to where it was let go (a short flick moves one card).
+      let steps = Math.round(-d.dx / gap);
+      if (steps === 0 && Math.abs(d.dx) > 40) steps = d.dx < 0 ? 1 : -1;
+      steps = Math.max(-2, Math.min(2, steps));
+      if (steps) go(steps);
+    }
+    setDrag(0, false);
+    // Keep `moved` until the click that follows a drag has been ignored.
+    window.setTimeout(() => (drag.current = null), 0);
+    window.clearTimeout(resumeTimer.current);
+    resumeTimer.current = window.setTimeout(() => setPaused(false), 1500);
+  };
 
   return (
     <section ref={sectionRef} id="tours" className="mt-24 overflow-hidden sm:mt-32">
@@ -78,46 +101,40 @@ export default function Destinations() {
               Discover our most <span className="text-saffron-600">popular trips</span>
             </>
           }
-          text="Destinations our customers often ask us to plan. Every trip can be adjusted to your dates, group size and pace."
         />
-
-        <div data-reveal className="mt-8 flex justify-center">
-          <div className="inline-flex gap-1 rounded-full border border-ink/10 bg-white p-1 text-sm font-medium shadow-sm">
-            {(["All", "Hills", "Pilgrimage"] as const).map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => pickFilter(f)}
-                className={`rounded-full px-4 py-2 transition ${
-                  filter === f ? "bg-ink text-white" : "text-ink/70 hover:bg-ink/5"
-                }`}
-              >
-                {f === "Hills" ? "Hill trips" : f === "Pilgrimage" ? "Pilgrimages" : "All"}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* Coverflow */}
       <div
+        ref={trackRef}
         data-reveal
-        className="relative mt-10 h-[470px] select-none [perspective:1400px] sm:h-[520px]"
+        className="group/cf relative mt-8 select-none sm:mt-10"
         onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
+        onMouseLeave={() => {
+          if (!drag.current) setPaused(false);
+        }}
         onPointerDown={(e) => {
-          drag.current = { x: e.clientX, moved: false };
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          drag.current = { x: e.clientX, y: e.clientY, dx: 0, moved: false, id: e.pointerId };
+          window.clearTimeout(resumeTimer.current);
           setPaused(true);
         }}
         onPointerMove={(e) => {
-          if (drag.current && Math.abs(e.clientX - drag.current.x) > 8) drag.current.moved = true;
+          const d = drag.current;
+          if (!d || d.id !== e.pointerId) return;
+          const dx = e.clientX - d.x;
+          if (!d.moved) {
+            if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
+            d.moved = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }
+          // Past one card the pull gets heavier, so it never runs away from the finger.
+          const lim = gap * 1.2;
+          d.dx = Math.abs(dx) > lim ? Math.sign(dx) * (lim + (Math.abs(dx) - lim) * 0.35) : dx;
+          setDrag(d.dx, true);
         }}
-        onPointerUp={(e) => {
-          if (!drag.current) return;
-          const dx = e.clientX - drag.current.x;
-          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
-          window.setTimeout(() => (drag.current = null), 0);
-        }}
+        onPointerUp={() => endDrag(false)}
+        onPointerCancel={() => endDrag(true)}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") go(1);
           if (e.key === "ArrowLeft") go(-1);
@@ -125,118 +142,129 @@ export default function Destinations() {
         role="region"
         aria-roledescription="carousel"
         aria-label="Popular trips from Sri Ganganagar"
-        style={{ touchAction: "pan-y" }}
+        style={{ touchAction: "pan-y", height: cardH }}
       >
         {destinations.map((d, i) => {
           const off = offsetOf(i, active);
           const abs = Math.abs(off);
           const visible = abs <= 2;
-          const dim = filter !== "All" && d.kind !== filter;
           const isActive = off === 0;
+          const x = Math.sign(off) * (slot[Math.min(abs, 2)] + (abs > 2 ? cardW : 0));
           return (
             <article
               key={d.name}
               aria-hidden={!visible}
-              className="absolute left-1/2 top-0 overflow-hidden rounded-2xl bg-ink text-white shadow-sm transition-[transform,opacity,filter] duration-700 ease-[var(--ease-expo)] will-change-transform"
+              className="absolute left-1/2 top-0 overflow-hidden rounded-2xl bg-ink text-white shadow-[0_30px_50px_-24px_rgba(11,26,43,0.65),0_10px_20px_-12px_rgba(11,26,43,0.4)] transition-[transform,opacity] duration-[650ms] ease-[cubic-bezier(0.25,1,0.5,1)] group-data-[dragging=true]/cf:transition-none"
               style={{
                 width: cardW,
-                height: vw < 640 ? 430 : 480,
+                height: cardH,
                 marginLeft: -cardW / 2,
-                transform: `translateX(${off * gap}px) translateZ(${-abs * 140}px) rotateY(${off * -14}deg) scale(${isActive ? 1 : 0.92})`,
-                opacity: visible ? (dim ? 0.35 : abs === 2 ? 0.55 : 1) : 0,
+                // 2D only (no 3D tilt or filters): cheap for phones to animate.
+                transform: `translate3d(calc(${x}px + var(--drag, 0px)), 0, 0) scale(${
+                  isActive ? 1 : abs === 1 ? 0.86 : 0.74
+                })`,
+                opacity: visible ? 1 : 0,
                 zIndex: 10 - abs,
-                filter: isActive ? "none" : "saturate(0.85)",
                 pointerEvents: visible ? "auto" : "none",
               }}
               onClick={() => {
                 if (drag.current?.moved) return;
-                if (isActive) open({ subject: d.enquiry, context: `${d.name} trip` });
-                else setActive(i);
+                if (!isActive) setActive(i);
               }}
             >
-              <Image
-                src={d.image}
-                alt={`${d.name} trip from Sri Ganganagar`}
-                fill
-                placeholder="blur"
-                sizes="(min-width: 1024px) 760px, 660px"
-                draggable={false}
-                className={`object-cover transition-transform duration-[1.4s] ease-[var(--ease-expo)] ${
-                  isActive ? "scale-100" : "scale-110"
-                }`}
+              {/* Photos only for cards on screen, plus the next one in line */}
+              {(visible || abs === 3) && (
+                <Image
+                    src={d.image}
+                    alt={`${d.name} trip from Sri Ganganagar`}
+                    fill
+                    placeholder="blur"
+                    sizes="(min-width: 640px) 330px, 72vw"
+                    draggable={false}
+                    className="object-cover"
+                />
+              )}
+              {/* Frosted lower half, edge to edge: the photo's tiny blurred preview, faded in with a
+                  mask. Reads as a blur but costs nothing while the cards move. */}
+              <div
+                aria-hidden
+                className="absolute inset-0"
+                style={{
+                  backgroundImage: `url("${d.image.blurDataURL}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                  maskImage: "linear-gradient(to bottom, transparent 42%, #000 62%)",
+                  WebkitMaskImage: "linear-gradient(to bottom, transparent 42%, #000 62%)",
+                }}
               />
-              <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/30 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-b from-transparent from-45% to-black/45" />
+              {/* Side cards sit a little darker than the one in front */}
+              <div
+                className={`absolute inset-0 bg-ink transition-opacity duration-500 ${isActive ? "opacity-0" : "opacity-15"}`}
+              />
 
-              <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
-                <span className="flex items-center gap-1.5 rounded-md bg-black/55 px-2.5 py-1 text-xs font-semibold">
-                  {d.kind === "Hills" ? <Mountain className="size-3.5" /> : <Lotus className="size-3.5" />}
-                  {d.kind}
-                </span>
-                <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink">
-                  <CalendarDays className="size-3.5" /> {d.days}
-                </span>
-              </div>
-
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <h3 className="text-2xl font-semibold tracking-tight">{d.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/75">{d.text}</p>
-                <button
-                  type="button"
+              <div className="absolute inset-x-0 bottom-0 p-1.5">
+                <div className="px-2.5 pb-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="truncate text-[21px] font-medium tracking-[-0.01em]">{d.name}</h3>
+                    <span className="shrink-0 rounded-full bg-black/80 px-3 py-1 text-[11px] font-semibold">
+                      {d.days}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 line-clamp-3 text-[12.5px] leading-snug text-white/85">{d.text}</p>
+                  <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-black/40 px-3 py-1 text-white/90">
+                      {d.kind === "Hills" ? <Mountain className="size-3" /> : <Lotus className="size-3" />}
+                      {d.kind === "Hills" ? "Hill trip" : "Pilgrimage"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-black/40 px-3 py-1 text-white/90">
+                      <Car className="size-3" /> Private cab
+                    </span>
+                  </div>
+                </div>
+                <Link
+                  href={d.href}
                   tabIndex={visible ? 0 : -1}
+                  draggable={false}
+                  aria-label={`Explore the ${d.name} tour from Sri Ganganagar`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    open({ subject: d.enquiry, context: `${d.name} trip` });
+                    if (drag.current?.moved) e.preventDefault();
                   }}
-                  className={`btn mt-4 w-full bg-white text-ink transition-all duration-500 hover:bg-saffron hover:text-white ${
-                    isActive ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
-                  }`}
+                  className="grid h-10 w-full place-items-center rounded-full bg-white text-sm font-medium text-ink transition-colors duration-200 hover:bg-saffron hover:text-white"
                 >
-                  {d.cta}
-                </button>
+                  Explore
+                </Link>
               </div>
             </article>
           );
         })}
       </div>
 
-      <div className="container-x mt-8 flex items-center justify-center gap-4">
+      <div className="container-x mt-6 flex items-center justify-center gap-5 sm:mt-8">
         <button
           type="button"
           onClick={() => go(-1)}
           aria-label="Previous trip"
-          className="grid size-12 place-items-center rounded-full border border-ink/15 bg-white transition hover:-translate-x-0.5 hover:border-ink hover:bg-ink hover:text-white"
+          className="grid size-11 place-items-center rounded-full border border-ink/15 text-ink/50 transition-colors hover:border-ink hover:text-ink"
         >
-          <ArrowLeft className="size-5" />
+          <ArrowLeft className="size-[18px]" />
         </button>
-        <div className="flex gap-1.5" aria-hidden>
-          {destinations.map((d, i) => (
-            <span
-              key={d.name}
-              className={`h-1.5 rounded-full transition-all duration-500 ${
-                i === active ? "w-8 bg-saffron" : "w-1.5 bg-ink/20"
-              }`}
-            />
-          ))}
-        </div>
+        <Link
+          href="/customized-tour-packages/"
+          className="text-sm font-semibold text-ink transition-colors hover:text-saffron-600"
+        >
+          Plan a Custom Trip
+        </Link>
         <button
           type="button"
           onClick={() => go(1)}
           aria-label="Next trip"
-          className="grid size-12 place-items-center rounded-full border border-ink/15 bg-white transition hover:translate-x-0.5 hover:border-ink hover:bg-ink hover:text-white"
+          className="grid size-11 place-items-center rounded-full border border-ink text-ink transition-colors hover:bg-ink hover:text-white"
         >
-          <ArrowRight className="size-5" />
+          <ArrowRight className="size-[18px]" />
         </button>
       </div>
-      <p className="mt-6 text-center text-sm text-ink/60">
-        Can&apos;t see your destination?{" "}
-        <button
-          type="button"
-          onClick={() => open({ subject: "Customised Tour" })}
-          className="font-semibold text-ink underline decoration-saffron decoration-2 underline-offset-4 transition hover:text-saffron-600"
-        >
-          Plan a customised trip
-        </button>
-      </p>
     </section>
   );
 }

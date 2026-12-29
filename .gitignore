@@ -46,3 +46,6 @@ next-env.d.ts
 /public/*.jpeg
 /public/*.HEIC
 /public/urbania-3.png
+
+# Untouched originals of compressed media (kept locally only)
+/media-originals/

@@ -1,33 +1,33 @@
 import type { StaticImageData } from "next/image";
 
 // Destinations & services: high-resolution photos (Unsplash License)
-import airportHd from "@/assets/images/hd/delhi-airport.jpg";
-import manaliHd from "@/assets/images/hero/hero-manali.jpg";
-import ayodhya from "@/assets/images/hero/hero-ayodhya.jpg";
-import mahakal from "@/assets/images/hero/hero-mahakal.jpg";
-import kedarnath from "@/assets/images/hd/kedarnath.jpg";
-import kedarnathPortrait from "@/assets/images/hd/kedarnath-portrait.jpg";
-import dalLake from "@/assets/images/hd/dal-lake.jpg";
-import gulmarg from "@/assets/images/hd/gulmarg-gondola.jpg";
-import sonmarg from "@/assets/images/hd/sonmarg-peaks.jpg";
-import nainital from "@/assets/images/hd/nainital-lake.jpg";
-import indiaGate from "@/assets/images/hd/india-gate.jpg";
-import travelMap from "@/assets/images/travel-map.jpg";
+import airportHd from "@/assets/images/hd/delhi-airport.webp";
+import manaliHd from "@/assets/images/hero/hero-manali.webp";
+import ayodhya from "@/assets/images/hero/hero-ayodhya.webp";
+import mahakal from "@/assets/images/hero/hero-mahakal.webp";
+import kedarnath from "@/assets/images/hd/kedarnath.webp";
+import kedarnathPortrait from "@/assets/images/hd/kedarnath-portrait.webp";
+import dalLake from "@/assets/images/hd/dal-lake.webp";
+import gulmarg from "@/assets/images/hd/gulmarg-gondola.webp";
+import sonmarg from "@/assets/images/hd/sonmarg-peaks.webp";
+import nainital from "@/assets/images/hd/nainital-lake.webp";
+import indiaGate from "@/assets/images/hd/india-gate.webp";
+import travelMap from "@/assets/images/travel-map.webp";
 // Our own vehicles (real photos)
-import urbania from "@/assets/images/fleet/urbania-ganganagar.jpg";
-import urbaniaLineup from "@/assets/images/fleet/urbania-lineup.jpg";
-import travellerSide from "@/assets/images/fleet/traveller-side.jpg";
-import travellerLarge from "@/assets/images/fleet/traveller-large.jpg";
-import sevenSeater from "@/assets/images/fleet/seven-seater.jpg";
-import kia from "@/assets/images/fleet/kia-carens.jpg";
-import weddingInnova from "@/assets/images/fleet/wedding-innova.jpg";
-import innova from "@/assets/images/hd/innova-crysta.jpg"; // Stock HD Innova (Unsplash), chosen by the owner
+import urbania from "@/assets/images/fleet/urbania-ganganagar.webp";
+import urbaniaLineup from "@/assets/images/fleet/urbania-lineup.webp";
+import travellerSide from "@/assets/images/fleet/traveller-side.webp";
+import travellerLarge from "@/assets/images/fleet/traveller-large.webp";
+import sevenSeater from "@/assets/images/fleet/seven-seater.webp";
+import kia from "@/assets/images/fleet/kia-carens.webp";
+import weddingInnova from "@/assets/images/fleet/wedding-innova.webp";
+import innova from "@/assets/images/hd/innova-crysta.webp"; // Stock HD Innova (Unsplash), chosen by the owner
 // ⚠️ Stock photo: replace with a photo of your own sedan
-import sedan from "@/assets/images/sedan.jpg";
+import sedan from "@/assets/images/sedan.webp";
 // Trip video posters (frames from the videos in /public)
-import videoPoster1 from "@/assets/images/reviews/urbania-tour-video1.jpg";
-import videoPoster2 from "@/assets/images/reviews/urbania-tour-video2.jpg";
-import videoPoster3 from "@/assets/images/reviews/urbania-trip-video-tour.jpg";
+import videoPoster1 from "@/assets/images/reviews/urbania-tour-video1.webp";
+import videoPoster2 from "@/assets/images/reviews/urbania-tour-video2.webp";
+import videoPoster3 from "@/assets/images/reviews/urbania-trip-video-tour.webp";
 
 /* ------------------------------------------------------------------ */
 /* Enquiry types: shown in the enquiry popup's "Enquiry for" dropdown   */
@@ -55,11 +55,36 @@ export const enquiryTypes = [
 ];
 
 /* ------------------------------------------------------------------ */
-export const navLinks = [
-  { label: "Delhi Airport", href: "/#airport" },
-  { label: "Services", href: "/#services" },
-  { label: "Tours", href: "/#tours" },
-  { label: "Fleet", href: "/fleet/" },
+/** `match`: other pages that highlight the same menu item. */
+export const navLinks: { label: string; href: string; match?: string[] }[] = [
+  {
+    label: "Delhi Airport",
+    href: "/sri-ganganagar-to-delhi-airport-taxi/",
+    match: ["/airport-taxi/", "/delhi-airport-to-sri-ganganagar-taxi/"],
+  },
+  {
+    label: "Services",
+    href: "/services/",
+    match: ["/outstation-taxi/", "/sri-ganganagar-to-delhi-taxi/", "/wedding-car-rental/", "/customized-tour-packages/"],
+  },
+  {
+    label: "Tours",
+    href: "/tour-packages/",
+    match: [
+      "/kashmir-tour-package/",
+      "/manali-tour-package/",
+      "/nainital-tour-package/",
+      "/char-dham-yatra-package/",
+      "/12-jyotirlinga-yatra/",
+      "/ayodhya-tour-package/",
+    ],
+  },
+  {
+    label: "Fleet",
+    href: "/fleet/",
+    match: ["/tempo-traveller-on-rent/", "/force-urbania-on-rent/", "/innova-on-rent/", "/sedan-taxi/"],
+  },
+  { label: "Blog", href: "/blog/" },
   { label: "About", href: "/about-us/" },
   { label: "Contact", href: "/contact-us/" },
 ];
@@ -71,11 +96,14 @@ export type Service = {
   image: StaticImageData;
   enquiry: string;
   tag: string;
+  /** Service page */
+  href: string;
 };
 
 export const services: Service[] = [
   {
     title: "Airport Transfers",
+    href: "/sri-ganganagar-to-delhi-airport-taxi/",
     text: "Private pickups and drops for Delhi IGI Airport, planned around your flight time and luggage.",
     image: airportHd,
     enquiry: "Delhi Airport Drop",
@@ -83,6 +111,7 @@ export const services: Service[] = [
   },
   {
     title: "Outstation Taxi",
+    href: "/outstation-taxi/",
     text: "One-way drops and round trips from Sri Ganganagar across Rajasthan, Punjab, Haryana and Delhi.",
     image: indiaGate,
     enquiry: "Outstation Taxi",
@@ -90,6 +119,7 @@ export const services: Service[] = [
   },
   {
     title: "Holiday Tours",
+    href: "/tour-packages/",
     text: "Road trips to Kashmir, Manali and Nainital with your own vehicle and a flexible daily plan.",
     image: manaliHd,
     enquiry: "Customised Tour",
@@ -97,6 +127,7 @@ export const services: Service[] = [
   },
   {
     title: "Pilgrimage Tours",
+    href: "/tour-packages/#pilgrimage",
     text: "Char Dham, Ayodhya and Jyotirlinga yatras with vehicles suited to mountain roads and elderly travellers.",
     image: kedarnath,
     enquiry: "Char Dham Yatra",
@@ -104,6 +135,7 @@ export const services: Service[] = [
   },
   {
     title: "Wedding Transport",
+    href: "/wedding-car-rental/",
     text: "Cars for the couple, Travellers for guests, and one coordinator for every pickup on the big day.",
     image: weddingInnova,
     enquiry: "Wedding Transport",
@@ -111,6 +143,7 @@ export const services: Service[] = [
   },
   {
     title: "Customised Trips",
+    href: "/customized-tour-packages/",
     text: "Your dates, your budget, your stops. Tell us the idea and we'll plan the route.",
     image: travelMap,
     enquiry: "Customised Tour",
@@ -118,6 +151,7 @@ export const services: Service[] = [
   },
   {
     title: "Group Travel",
+    href: "/tempo-traveller-on-rent/",
     text: "Family functions, office outings and team trips in Tempo Travellers or Force Urbania.",
     image: urbaniaLineup,
     enquiry: "Group Travel",
@@ -125,6 +159,7 @@ export const services: Service[] = [
   },
   {
     title: "Vehicle Rental",
+    href: "/fleet/",
     text: "Chauffeur-driven cars and group vehicles on rent, by the day or for the whole trip.",
     image: urbania,
     enquiry: "Outstation Taxi",
@@ -141,11 +176,14 @@ export type Destination = {
   kind: "Hills" | "Pilgrimage";
   enquiry: string;
   cta: string;
+  /** Tour page for this destination */
+  href: string;
 };
 
 export const destinations: Destination[] = [
   {
     name: "Kashmir",
+    href: "/kashmir-tour-package/",
     text: "Srinagar's Dal Lake, Gulmarg's meadows and Sonmarg's glaciers in one unhurried road trip.",
     image: dalLake,
     days: "8–10 days",
@@ -155,6 +193,7 @@ export const destinations: Destination[] = [
   },
   {
     name: "Gulmarg",
+    href: "/kashmir-tour-package/#gulmarg",
     text: "Gondola rides, snow in winter and wildflower meadows in summer, part of your Kashmir trip.",
     image: gulmarg,
     days: "With Kashmir",
@@ -164,6 +203,7 @@ export const destinations: Destination[] = [
   },
   {
     name: "Sonmarg",
+    href: "/kashmir-tour-package/#sonmarg",
     text: "The “meadow of gold”, gateway to the Thajiwas Glacier and the high Sindh valley.",
     image: sonmarg,
     days: "With Kashmir",
@@ -173,6 +213,7 @@ export const destinations: Destination[] = [
   },
   {
     name: "Manali",
+    href: "/manali-tour-package/",
     text: "Solang Valley, the Atal Tunnel and old-town cafés, a favourite family hill escape.",
     image: manaliHd,
     days: "6–7 days",
@@ -182,6 +223,7 @@ export const destinations: Destination[] = [
   },
   {
     name: "Nainital",
+    href: "/nainital-tour-package/",
     text: "Boat rides on Naini Lake and calm drives to Bhimtal and Sattal in the Kumaon hills.",
     image: nainital,
     days: "5–6 days",
@@ -191,6 +233,7 @@ export const destinations: Destination[] = [
   },
   {
     name: "Char Dham",
+    href: "/char-dham-yatra-package/",
     text: "Yamunotri, Gangotri, Kedarnath and Badrinath, with a vehicle and driver for the whole yatra.",
     image: kedarnathPortrait,
     days: "12–14 days",
@@ -200,6 +243,7 @@ export const destinations: Destination[] = [
   },
   {
     name: "Ayodhya",
+    href: "/ayodhya-tour-package/",
     text: "Darshan at Shri Ram Janmabhoomi Mandir, Hanuman Garhi and the Saryu ghats.",
     image: ayodhya,
     days: "5–9 days",
@@ -209,6 +253,7 @@ export const destinations: Destination[] = [
   },
   {
     name: "12 Jyotirlinga",
+    href: "/12-jyotirlinga-yatra/",
     text: "Visit the Jyotirlingas in practical regional circuits, or choose the ones that matter most to you.",
     image: mahakal,
     days: "Circuits",
@@ -407,10 +452,12 @@ export const faqs = [
   {
     q: "How far is Delhi Airport from Sri Ganganagar?",
     a: "By road it is roughly 400–430 km, depending on your exact pickup point and terminal. Driving time is usually 7 to 8 hours, plus breaks, and longer in traffic or winter fog.",
+    link: { href: "/blog/sri-ganganagar-to-delhi-airport-distance-travel-time/", label: "See the distance and route guide." },
   },
   {
     q: "How early should I leave Sri Ganganagar for my flight?",
     a: "Add up the driving time (7–8 hrs), breaks (about 1 hr), a safety buffer (1–2 hrs, more in December–January fog) and the airline's check-in time, which is typically longer for international flights. Share your flight time with us and we'll suggest a pickup time.",
+    link: { href: "/blog/how-early-to-leave-sri-ganganagar-for-delhi-airport/", label: "Work out your pickup time." },
   },
   {
     q: "What does a taxi from Sri Ganganagar to Delhi Airport cost?",
@@ -419,10 +466,12 @@ export const faqs = [
   {
     q: "Can your taxis enter Delhi between November and January?",
     a: "Delhi restricts entry for many vehicles registered outside Delhi that are below BS-VI emission standards during its winter pollution period (1 Nov 2026 – 31 Jan 2027). Tell us your travel date and we'll confirm the vehicle meets the current rules before you book.",
+    link: { href: "/blog/delhi-winter-vehicle-entry-rules-outstation-taxi/", label: "Read Delhi's winter entry rules." },
   },
   {
     q: "Do you pick up from Delhi Airport as well?",
     a: "Yes. We arrange pickups from IGI Airport (T1, T2 and T3) to Sri Ganganagar. Share your flight number and we'll plan around your arrival time.",
+    link: { href: "/delhi-airport-to-sri-ganganagar-taxi/", label: "Book a Delhi Airport pickup." },
   },
   {
     q: "Which vehicle should I book for a family of 6 with luggage?",

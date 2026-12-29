@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Clock, Mail, MapPin, Phone, PlaneTakeoff } from "@/components/ui/icons";
-import office from "@/assets/images/fleet/office.jpg";
+import office from "@/assets/images/fleet/office.webp";
 import { pageMeta } from "@/lib/seo";
 import { site, telUrl, whatsappUrl } from "@/lib/site";
 import PageHero from "@/components/ui/PageHero";
@@ -161,8 +161,8 @@ export default function ContactPage() {
             <EnquiryTrigger subject="Delhi Airport Drop" className="btn btn-dark">
               Book airport taxi
             </EnquiryTrigger>
-            <Link href="/#airport" className="btn btn-outline">
-              Learn more
+            <Link href="/sri-ganganagar-to-delhi-airport-taxi/" className="btn btn-outline">
+              Book your Sri Ganganagar to Delhi Airport taxi
             </Link>
           </div>
         </div>

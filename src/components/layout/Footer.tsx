@@ -1,7 +1,6 @@
 import { Clock, Mail, MapPin, Phone } from "@/components/ui/icons";
 import Link from "next/link";
 import { site, telUrl, whatsappUrl } from "@/lib/site";
-import EnquiryTrigger from "@/components/enquiry/EnquiryTrigger";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import Logo from "@/components/ui/Logo";
 import Year from "@/components/ui/Year";
@@ -9,25 +8,24 @@ import Year from "@/components/ui/Year";
 const quickLinks = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about-us/" },
+  { label: "Our Services", href: "/services/" },
   { label: "Our Fleet", href: "/fleet/" },
-  { label: "Tour Packages", href: "/#tours" },
-  { label: "Reviews", href: "/#reviews" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "Tour Packages", href: "/tour-packages/" },
+  { label: "Blog", href: "/blog/" },
   { label: "Contact Us", href: "/contact-us/" },
+  { label: "Book Your Ride", href: "/book-a-ride/" },
 ];
 
-/** Services with their own page link; the rest open the enquiry popup. */
-const footerServices: { label: string; href?: string }[] = [
-  { label: "Delhi Airport Drop" },
-  { label: "Delhi Airport Pickup" },
-  { label: "Sri Ganganagar to Delhi Taxi" },
-  { label: "Outstation Taxi" },
+/** Services column (06-Homepage-Content §13), each with its own page. */
+const footerServices = [
+  { label: "Sri Ganganagar to Delhi Airport Taxi", href: "/sri-ganganagar-to-delhi-airport-taxi/" },
+  { label: "Delhi Airport to Sri Ganganagar", href: "/delhi-airport-to-sri-ganganagar-taxi/" },
+  { label: "Sri Ganganagar to Delhi Taxi", href: "/sri-ganganagar-to-delhi-taxi/" },
+  { label: "Outstation Taxi", href: "/outstation-taxi/" },
   { label: "Tempo Traveller on Rent", href: "/tempo-traveller-on-rent/" },
   { label: "Force Urbania on Rent", href: "/force-urbania-on-rent/" },
-  { label: "Innova & 7-Seater on Rent", href: "/innova-on-rent/" },
-  { label: "Sedan Taxi", href: "/sedan-taxi/" },
-  { label: "Wedding Transport" },
-  { label: "Char Dham Yatra" },
+  { label: "Wedding Transport", href: "/wedding-car-rental/" },
+  { label: "Char Dham Yatra", href: "/char-dham-yatra-package/" },
 ];
 
 const linkCls = "group inline-flex items-center text-left text-white/75 transition hover:text-white";
@@ -37,13 +35,13 @@ const dash = (
 
 export default function Footer() {
   return (
-    <footer className="mt-24 bg-ink pb-28 pt-16 text-white sm:mt-32 lg:pb-10">
+    <footer className="mt-24 bg-ink pb-36 pt-16 text-white sm:mt-32 lg:pb-10">
       <div className="container-x">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1fr_1.2fr]">
           <div>
-            <Logo light />
+            <Logo light stacked />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
-              Taxi, tour and group travel from Sri Ganganagar (Shri Ganganagar / श्रीगंगानगर), Rajasthan.
+              Taxi, tour and group travel from Sri Ganganagar (Shri Ganganagar / <span lang="hi">श्रीगंगानगर</span>), Rajasthan.
               Specialists in Delhi Airport transfers, pilgrimages, holiday road trips and wedding transport, with
               vehicles from 4 to 26 seats.
             </p>
@@ -74,19 +72,12 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-white/45">Services</h3>
             <ul className="mt-5 space-y-3 text-sm">
-              {footerServices.map((s) => (
-                <li key={s.label}>
-                  {s.href ? (
-                    <Link href={s.href} className={linkCls}>
-                      {dash}
-                      {s.label}
-                    </Link>
-                  ) : (
-                    <EnquiryTrigger subject={s.label} className={linkCls}>
-                      {dash}
-                      {s.label}
-                    </EnquiryTrigger>
-                  )}
+              {footerServices.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={linkCls}>
+                    {dash}
+                    {l.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -125,7 +116,14 @@ export default function Footer() {
           <p>
             © <Year /> {site.name}. All rights reserved.
           </p>
-          <p>Private, chauffeur-driven taxi &amp; tours from Sri Ganganagar, Rajasthan.</p>
+          <nav aria-label="Legal" className="flex gap-5">
+            <Link href="/privacy-policy/" className="hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link href="/terms-and-cancellation/" className="hover:text-white">
+              Terms &amp; Cancellation
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

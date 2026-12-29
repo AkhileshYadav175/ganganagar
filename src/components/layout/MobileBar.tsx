@@ -1,50 +1,34 @@
-"use client";
-
-import { FileText, Phone } from "@/components/ui/icons";
+import { Phone } from "@/components/ui/icons";
 import { site, telUrl, whatsappUrl } from "@/lib/site";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
-/** Sticky Call | WhatsApp | Get Quote bar on mobile, floating WhatsApp on desktop. */
+const btn =
+  "group relative grid size-14 place-items-center rounded-full text-white shadow-[0_6px_16px_rgba(0,0,0,0.28)] transition-transform duration-200 active:scale-95 lg:hover:scale-110";
+const tip =
+  "pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-semibold opacity-0 transition group-hover:opacity-100 lg:block";
+
+/** Round Call and WhatsApp buttons stacked at the bottom right, on every screen size. */
 export default function MobileBar() {
-  const { open } = useEnquiry();
-  const wa = whatsappUrl("Hi, I need a quote for a ride from Sri Ganganagar");
-
   return (
-    <>
-      <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 gap-1 rounded-full border border-ink/5 bg-white/95 p-1.5 shadow-sm lg:hidden">
-        <a href={telUrl} aria-label={`Call ${site.phoneDisplay}`} className="flex items-center justify-center gap-1.5 rounded-full py-3 text-sm font-semibold active:bg-ink/5">
-          <Phone className="size-4" /> Call
-        </a>
-        <a
-          href={wa}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-1.5 rounded-full bg-whatsapp py-3 text-sm font-semibold text-white"
-        >
-          <WhatsAppIcon className="size-4" /> WhatsApp
-        </a>
-        <button
-          type="button"
-          onClick={() => open()}
-          className="flex items-center justify-center gap-1.5 rounded-full bg-ink py-3 text-sm font-semibold text-white"
-        >
-          <FileText className="size-4" /> Quote
-        </button>
-      </div>
-
+    <div data-mobile-bar className="fixed bottom-4 right-4 z-40 flex flex-col gap-3 lg:bottom-6 lg:right-6">
       <a
-        href={wa}
+        href={telUrl}
+        aria-label={`Call ${site.phoneDisplay}`}
+        className={`${btn} bg-[linear-gradient(180deg,#f2352b_0%,#d3150f_100%)]`}
+      >
+        <Phone className="size-6" />
+        <span className={tip}>Call {site.phoneDisplay}</span>
+      </a>
+      <a
+        href={whatsappUrl("Hi, I need a quote for a ride from Sri Ganganagar")}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="group fixed bottom-6 right-6 z-40 hidden size-14 place-items-center rounded-full bg-whatsapp text-white shadow-sm transition hover:scale-110 lg:grid"
+        className={`${btn} bg-[linear-gradient(180deg,#3ee07a_0%,#1fbf58_100%)]`}
       >
-        <WhatsAppIcon className="relative size-7" />
-        <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-semibold opacity-0 transition group-hover:opacity-100">
-          Quote on WhatsApp
-        </span>
+        <WhatsAppIcon className="size-8" />
+        <span className={tip}>Quote on WhatsApp</span>
       </a>
-    </>
+    </div>
   );
 }

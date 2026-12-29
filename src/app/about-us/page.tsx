@@ -13,9 +13,9 @@ import {
   PlaneTakeoff,
   Route,
 } from "@/components/ui/icons";
-import urbaniaLineup from "@/assets/images/fleet/urbania-lineup.jpg";
-import office from "@/assets/images/fleet/office.jpg";
-import urbania from "@/assets/images/fleet/urbania-ganganagar.jpg";
+import urbaniaLineup from "@/assets/images/fleet/urbania-lineup.webp";
+import office from "@/assets/images/fleet/office.webp";
+import urbania from "@/assets/images/fleet/urbania-ganganagar.webp";
 import { team } from "@/lib/content";
 import { vehicleList } from "@/lib/vehicles";
 import { pageMeta } from "@/lib/seo";
@@ -36,12 +36,12 @@ export const metadata = pageMeta({
 });
 
 const whatWeDo = [
-  { icon: PlaneTakeoff, title: "Delhi Airport transfers", text: "Our specialty: pickups and drops at IGI Terminals 1, 2 and 3.", href: "/#airport" },
-  { icon: Route, title: "Outstation taxis", text: "One-way and round trips across Rajasthan, Punjab, Haryana and Delhi.", enquiry: "Outstation Taxi" },
-  { icon: Mountain, title: "Holiday road trips", text: "Kashmir (Gulmarg, Sonmarg), Manali and Nainital.", href: "/#tours" },
-  { icon: Lotus, title: "Pilgrimages", text: "Char Dham, Ayodhya and the Jyotirlingas.", href: "/#tours" },
-  { icon: Heart, title: "Wedding & event transport", text: "Cars and group vehicles for guests and functions.", enquiry: "Wedding Transport" },
-  { icon: Car, title: "Customised trips", text: "Your route, your pace.", enquiry: "Customised Tour" },
+  { icon: PlaneTakeoff, title: "Delhi Airport transfers", text: "Our specialty: pickups and drops at IGI Terminals 1, 2 and 3.", href: "/sri-ganganagar-to-delhi-airport-taxi/" },
+  { icon: Route, title: "Outstation taxis", text: "One-way and round trips across Rajasthan, Punjab, Haryana and Delhi.", href: "/outstation-taxi/" },
+  { icon: Mountain, title: "Holiday road trips", text: "Kashmir (Gulmarg, Sonmarg), Manali and Nainital.", href: "/tour-packages/" },
+  { icon: Lotus, title: "Pilgrimages", text: "Char Dham, Ayodhya and the Jyotirlingas.", href: "/tour-packages/#pilgrimage" },
+  { icon: Heart, title: "Wedding & event transport", text: "Cars and group vehicles for guests and functions.", href: "/wedding-car-rental/" },
+  { icon: Car, title: "Customised trips", text: "Your route, your pace.", href: "/customized-tour-packages/" },
 ];
 
 const howWeWork = [
@@ -155,7 +155,7 @@ export default function AboutPage() {
           text="From one passenger with a flight to catch to a whole wedding party, all from Sri Ganganagar."
         />
         <div data-stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {whatWeDo.map(({ icon: Icon, title, text, href, enquiry }) => {
+          {whatWeDo.map(({ icon: Icon, title, text, href }) => {
             const inner = (
               <>
                 <span className="flex items-start justify-between">
@@ -172,14 +172,10 @@ export default function AboutPage() {
             );
             const cls =
               "group block rounded-2xl border border-ink/5 bg-white p-6 text-left transition duration-500";
-            return href ? (
+            return (
               <Link key={title} href={href} className={cls}>
                 {inner}
               </Link>
-            ) : (
-              <EnquiryTrigger key={title} asCard subject={enquiry} className={`${cls} cursor-pointer`}>
-                {inner}
-              </EnquiryTrigger>
             );
           })}
         </div>

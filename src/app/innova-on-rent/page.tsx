@@ -8,7 +8,7 @@ export const metadata = pageMeta({
   title: v.metaTitle,
   description: v.metaDescription,
   path: "/innova-on-rent/",
-  ogTitle: `${v.titleLead} ${v.titleAccent}`,
+  ogTitle: "Innova & 7-Seater on Rent in Sri Ganganagar",
 });
 
 export default function Page() {

@@ -13,11 +13,11 @@ import Logo from "@/components/ui/Logo";
 export default function Navbar() {
   const { open } = useEnquiry();
   const [solid, setSolid] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
-  const isActive = (href: string) => !href.includes("#") && pathname.startsWith(href);
+  const isActive = ({ href, match }: (typeof navLinks)[number]) =>
+    !href.includes("#") && [href, ...(match ?? [])].some((m) => pathname.startsWith(m));
 
   /** On the home page, "/#section" links scroll smoothly instead of navigating. */
   const onNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -36,19 +36,16 @@ export default function Navbar() {
     setMenuOpen(false);
   }
 
-  // Solid after the hero, hide on scroll down, show on scroll up.
+  // White bar once the page is scrolled. The bar always stays in place: hiding it
+  // on scroll direction made it flicker on phones (tiny direction changes while
+  // scrolling kept toggling it).
   useEffect(() => {
-    let last = window.scrollY;
     let ticking = false;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        const y = window.scrollY;
-        setSolid(y > 40);
-        setHidden(y > 500 && y > last + 4);
-        if (y < last - 4) setHidden(false);
-        last = y;
+        setSolid(window.scrollY > 40);
         ticking = false;
       });
     };
@@ -64,9 +61,9 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,box-shadow] duration-300 ${
-          hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"
-        } ${solid ? "bg-white text-ink shadow-sm" : "bg-transparent text-white"}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,color] duration-300 ${
+          solid ? "bg-white text-ink shadow-sm" : "bg-transparent text-white"
+        }`}
       >
         <div className="container-x">
           <nav aria-label="Main" className="flex items-center justify-between gap-4 py-3">
@@ -81,9 +78,9 @@ export default function Navbar() {
                   <Link
                     href={l.href}
                     onClick={(e) => onNavClick(e, l.href)}
-                    aria-current={isActive(l.href) ? "page" : undefined}
-                    className={`relative block px-4 py-2 text-[15px] font-medium transition-colors ${
-                      isActive(l.href) ? "text-saffron" : "hover:text-saffron"
+                    aria-current={isActive(l) ? "page" : undefined}
+                    className={`relative block whitespace-nowrap px-2.5 py-2 text-[15px] font-medium transition-colors xl:px-4 ${
+                      isActive(l) ? "text-saffron" : "hover:text-saffron"
                     }`}
                   >
                     {l.label}
@@ -102,7 +99,7 @@ export default function Navbar() {
               >
                 <Phone className="size-4" />
                 <span className="hidden xl:inline">{site.phoneDisplay}</span>
-                <span className="xl:hidden">Call</span>
+                <span className="lg:hidden">Call</span>
               </a>
               <button
                 type="button"
@@ -145,8 +142,8 @@ export default function Navbar() {
                 href={l.href}
                 tabIndex={menuOpen ? 0 : -1}
                 onClick={(e) => onNavClick(e, l.href)}
-                className={`flex items-center justify-between border-b border-white/10 py-4 text-3xl font-semibold tracking-tight ${
-                  isActive(l.href) ? "text-saffron-300" : ""
+                className={`flex items-center justify-between border-b border-white/10 py-3.5 text-[1.75rem] font-semibold tracking-tight ${
+                  isActive(l) ? "text-saffron-300" : ""
                 }`}
               >
                 {l.label}

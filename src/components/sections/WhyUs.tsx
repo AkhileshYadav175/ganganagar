@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight, Baby, HeartHandshake, MessageCircle, Phone, Route, ShieldCheck, Sofa } from "@/components/ui/icons";
-import travellerFront from "@/assets/images/fleet/traveller-front.jpg";
-import airport from "@/assets/images/hero/hero-airport.jpg";
+import travellerFront from "@/assets/images/fleet/traveller-front.webp";
+import airport from "@/assets/images/hero/hero-airport.webp";
 import { whyUs } from "@/lib/content";
 import EnquiryTrigger from "@/components/enquiry/EnquiryTrigger";
 import SectionHeading from "@/components/ui/SectionHeading";

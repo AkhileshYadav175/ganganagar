@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import { Plus } from "@/components/ui/icons";
 
 /** FAQ accordion. Answers stay in the HTML (good for SEO); only height animates. */
-export default function Accordion({ items }: { items: { q: string; a: string }[] }) {
+export type AccordionItem = { q: string; a: React.ReactNode; link?: { href: string; label: string } };
+
+export default function Accordion({ items }: { items: AccordionItem[] }) {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const id = useId();
 
@@ -42,7 +45,23 @@ export default function Accordion({ items }: { items: { q: string; a: string }[]
               }`}
             >
               <div className="overflow-hidden">
-                <p className="max-w-2xl pb-6 pr-12 leading-relaxed text-ink/65">{f.a}</p>
+                {typeof f.a === "string" ? (
+                  <p className="max-w-2xl pb-6 pr-12 leading-relaxed text-ink/65">
+                    {f.a}
+                    {f.link && (
+                      <>
+                        {" "}
+                        <Link href={f.link.href} className="font-semibold text-teal underline underline-offset-2">
+                          {f.link.label}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                ) : (
+                  <div className="max-w-2xl space-y-3 pb-6 pr-12 leading-relaxed text-ink/65 [&_a]:font-semibold [&_a]:text-teal [&_a]:underline [&_a]:underline-offset-2">
+                    {f.a}
+                  </div>
+                )}
               </div>
             </div>
           </div>

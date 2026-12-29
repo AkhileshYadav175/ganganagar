@@ -6,7 +6,8 @@ import {
   DoorOpen,
   PlaneLanding,
 } from "@/components/ui/icons";
-import kiaCarens from "@/assets/images/fleet/kia-carens.jpg";
+import kiaCarens from "@/assets/images/fleet/kia-carens.webp";
+import Link from "next/link";
 import EnquiryTrigger from "@/components/enquiry/EnquiryTrigger";
 
 const facts = [
@@ -93,10 +94,16 @@ export default function AirportSection() {
               Book Delhi Airport Drop
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
             </EnquiryTrigger>
-            <EnquiryTrigger subject="Delhi Airport Pickup" className="btn btn-outline">
-              Arriving in Delhi? Book a pickup
-            </EnquiryTrigger>
+            <Link href="/sri-ganganagar-to-delhi-airport-taxi/" className="btn btn-outline">
+              See Delhi Airport transfer details
+            </Link>
           </div>
+          <p data-reveal className="mt-4 text-sm text-ink/65">
+            Arriving at Delhi?{" "}
+            <Link href="/delhi-airport-to-sri-ganganagar-taxi/" className="font-semibold text-teal underline underline-offset-2">
+              Book your pickup from IGI Airport
+            </Link>
+          </p>
         </div>
       </div>
 

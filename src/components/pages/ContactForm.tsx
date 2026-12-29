@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CheckCircle2, Send } from "@/components/ui/icons";
 import { enquiryTypes } from "@/lib/content";
 import { whatsappUrl } from "@/lib/site";
+import Field from "@/components/ui/Field";
 
 const PHONE_RE = /^[6-9]\d{9}$/;
 
@@ -107,33 +108,5 @@ export default function ContactForm() {
         <Send className="size-4 transition-transform group-hover:translate-x-1" />
       </button>
     </form>
-  );
-}
-
-function Field({
-  label,
-  error,
-  htmlFor,
-  wide,
-  children,
-}: {
-  label: string;
-  error?: string;
-  htmlFor: string;
-  wide?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={wide ? "sm:col-span-2" : ""}>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-semibold text-ink/50">
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

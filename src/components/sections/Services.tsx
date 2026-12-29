@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { services } from "@/lib/content";
-import EnquiryTrigger from "@/components/enquiry/EnquiryTrigger";
+import Link from "next/link";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 const layout = [
@@ -30,13 +30,10 @@ export default function Services() {
 
       <div data-stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
         {services.map((s, i) => (
-          <EnquiryTrigger
+          <Link
             key={s.title}
-            asCard
-            subject={s.enquiry}
-            context={s.title}
-            aria-label={`Enquire about ${s.title}`}
-            className={`card-zoom group relative flex cursor-pointer flex-col justify-end overflow-hidden rounded-2xl bg-ink p-6 text-white shadow-sm transition-shadow duration-500 sm:p-7 ${layout[i]}`}
+            href={s.href}
+            className={`card-zoom group relative flex flex-col justify-end overflow-hidden rounded-2xl bg-ink p-6 text-white shadow-sm transition-shadow duration-500 sm:p-7 ${layout[i]}`}
           >
             <Image
               src={s.image}
@@ -73,11 +70,11 @@ export default function Services() {
                 {s.text}
               </p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-saffron-300">
-                Enquire now
+                Explore service
                 <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>
             </div>
-          </EnquiryTrigger>
+          </Link>
         ))}
       </div>
     </section>

@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Open_Sans, Poppins } from "next/font/google";
 import "./globals.css";
-import { site } from "@/lib/site";
+import Script from "next/script";
+import { isReal, site } from "@/lib/site";
+import { ogImage } from "@/lib/seo";
+import Analytics from "@/components/motion/Analytics";
 import EnquiryProvider from "@/components/enquiry/EnquiryProvider";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import ScrollAnimations from "@/components/motion/ScrollAnimations";
@@ -42,8 +45,14 @@ export const metadata: Metadata = {
     title: "Sri Ganganagar Taxi, Tours & Delhi Airport Transfers",
     description,
     url: "/",
+    images: [ogImage],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sri Ganganagar Taxi, Tours & Delhi Airport Transfers",
+    description,
+    images: [ogImage.url],
+  },
 };
 
 export const viewport: Viewport = {
@@ -52,23 +61,48 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// Site-wide business schema (18-Technical-SEO-Checklist §9.1). Details that
+// are still placeholders in src/lib/site.ts are left out, never published.
+const business: Record<string, unknown> = {
+  "@type": ["LocalBusiness", "TravelAgency"],
+  "@id": `${site.url}/#business`,
+  name: site.name,
+  alternateName: ["Ganganagar Tour & Travels", "Ganganagar Tours"],
+  url: `${site.url}/`,
+  logo: `${site.url}/logo.png`,
+  image: `${site.url}${ogImage.url}`,
+  description,
+  address: {
+    "@type": "PostalAddress",
+    ...(site.streetAddress ? { streetAddress: site.streetAddress } : {}),
+    addressLocality: "Sri Ganganagar",
+    addressRegion: "Rajasthan",
+    ...(site.postalCode ? { postalCode: site.postalCode } : {}),
+    addressCountry: "IN",
+  },
+  areaServed: [{ "@type": "City", name: "Sri Ganganagar" }],
+  ...(isReal(site.phone) ? { telephone: site.phone } : {}),
+  ...(isReal(site.email) ? { email: site.email } : {}),
+  ...(site.geo ? { geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lng } } : {}),
+  ...(site.openingHours
+    ? {
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            opens: site.openingHours.opens,
+            closes: site.openingHours.closes,
+          },
+        ],
+      }
+    : {}),
+  ...(site.sameAs.length ? { sameAs: site.sameAs } : {}),
+};
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": ["LocalBusiness", "TravelAgency"],
-      "@id": `${site.url}/#business`,
-      name: site.name,
-      url: `${site.url}/`,
-      telephone: site.phone,
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Sri Ganganagar",
-        addressRegion: "Rajasthan",
-        addressCountry: "IN",
-      },
-      areaServed: [{ "@type": "City", name: "Sri Ganganagar" }],
-    },
+    business,
     {
       "@type": "WebSite",
       "@id": `${site.url}/#website`,
@@ -93,8 +127,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
+        {site.gtmId && (
+          <Script id="gtm" strategy="afterInteractive">
+            {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${site.gtmId}');`}
+          </Script>
+        )}
       </head>
       <body>
         <EnquiryProvider>
@@ -105,6 +144,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </EnquiryProvider>
         <SmoothScroll />
         <ScrollAnimations />
+        <Analytics />
       </body>
     </html>
   );

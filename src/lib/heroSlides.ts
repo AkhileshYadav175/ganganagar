@@ -1,13 +1,13 @@
 import type { StaticImageData } from "next/image";
-import airport from "@/assets/images/hero/hero-airport.jpg";
-import puri from "@/assets/images/hero/hero-puri.jpg";
-import sonmarg from "@/assets/images/hd/sonmarg-meadow.jpg";
-import manali from "@/assets/images/hero/hero-manali.jpg";
-import kedarnath from "@/assets/images/hd/kedarnath.jpg";
-import ghats from "@/assets/images/hd/varanasi-ghats-wide.jpg";
-import mahakal from "@/assets/images/hero/hero-mahakal.jpg";
-import ayodhya from "@/assets/images/hero/hero-ayodhya.jpg";
-import wedding from "@/assets/images/hero/hero-wedding.jpg";
+import airport from "@/assets/images/hero/hero-airport.webp";
+import puri from "@/assets/images/hero/hero-puri.webp";
+import sonmarg from "@/assets/images/hd/sonmarg-meadow.webp";
+import manali from "@/assets/images/hero/hero-manali.webp";
+import kedarnath from "@/assets/images/hd/kedarnath.webp";
+import ghats from "@/assets/images/hd/varanasi-ghats-wide.webp";
+import mahakal from "@/assets/images/hero/hero-mahakal.webp";
+import ayodhya from "@/assets/images/hero/hero-ayodhya.webp";
+import wedding from "@/assets/images/hero/hero-wedding.webp";
 
 /**
  * Home page hero slides, shown in this order.

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Phone } from "@/components/ui/icons";
-import mountains from "@/assets/images/hero-himalaya.jpg";
+import mountains from "@/assets/images/hero-himalaya.webp";
 import { site, telUrl, whatsappUrl } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
@@ -15,7 +15,21 @@ const marquee = [
   "Tempo Traveller & Urbania",
 ];
 
-export default function FinalCta({ marquee: showMarquee = true, id }: { marquee?: boolean; id?: string }) {
+export default function FinalCta({
+  marquee: showMarquee = true,
+  id,
+  title = "Tell us where and when.",
+  accent = "We'll handle the road.",
+  text = "Whether it's a 4 a.m. airport departure or a 10-day yatra, one message gets you a clear quote.",
+  whatsappText = "Hi, I'd like to book a ride from Sri Ganganagar",
+}: {
+  marquee?: boolean;
+  id?: string;
+  title?: string;
+  accent?: string;
+  text?: string;
+  whatsappText?: string;
+}) {
   return (
     <section id={id} className="mt-24 sm:mt-32">
       {/* Marquee */}
@@ -49,18 +63,17 @@ export default function FinalCta({ marquee: showMarquee = true, id }: { marquee?
             Ready when you are
           </p>
           <h2 data-reveal className="h-display mx-auto mt-6 max-w-3xl">
-            Tell us where and when.{" "}
-            <span className="text-saffron-300">We&apos;ll handle the road.</span>
+            {title} <span className="text-saffron-300">{accent}</span>
           </h2>
           <p data-reveal className="mx-auto mt-5 max-w-xl text-white/75 sm:text-lg">
-            Whether it&apos;s a 4 a.m. airport departure or a 10-day yatra, one message gets you a clear quote.
+            {text}
           </p>
           <div data-reveal className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a href={telUrl} className="btn btn-light !px-7 !py-4">
               <Phone className="size-4" /> Call {site.phoneDisplay}
             </a>
             <a
-              href={whatsappUrl("Hi, I'd like to book a ride from Sri Ganganagar")}
+              href={whatsappUrl(whatsappText)}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-whatsapp !px-7 !py-4"

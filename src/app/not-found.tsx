@@ -1,11 +1,15 @@
 import Link from "next/link";
-import { ArrowRight, Car, Phone, PlaneTakeoff } from "@/components/ui/icons";
+import { ArrowRight, Car, Mountain, Phone, PlaneTakeoff } from "@/components/ui/icons";
 
-export const metadata = { title: "Page not found | Ganganagar Tour and Travels" };
+export const metadata = {
+  title: "Page not found | Ganganagar Tour and Travels",
+  robots: { index: false },
+};
 
 const links = [
-  { href: "/#airport", label: "Delhi Airport taxi", icon: PlaneTakeoff },
+  { href: "/sri-ganganagar-to-delhi-airport-taxi/", label: "Delhi Airport taxi", icon: PlaneTakeoff },
   { href: "/fleet/", label: "Our fleet", icon: Car },
+  { href: "/tour-packages/", label: "Tour packages", icon: Mountain },
   { href: "/contact-us/", label: "Contact us", icon: Phone },
 ];
 

@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Phone } from "@/components/ui/icons";
-import hawaMahal from "@/assets/images/hawa-mahal.jpg";
-import goldenTemple from "@/assets/images/golden-temple.jpg";
+import hawaMahal from "@/assets/images/hawa-mahal.webp";
+import goldenTemple from "@/assets/images/golden-temple.webp";
 import { bookingSteps } from "@/lib/content";
 import { site, telUrl } from "@/lib/site";
 import EnquiryTrigger from "@/components/enquiry/EnquiryTrigger";

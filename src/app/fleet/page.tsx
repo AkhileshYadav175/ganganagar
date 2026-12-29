@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Camera, FileCheck2, MessageCircle, UserRound } from "@/components/ui/icons";
-import urbania from "@/assets/images/fleet/urbania-ganganagar.jpg";
+import urbania from "@/assets/images/fleet/urbania-ganganagar.webp";
 import { pageMeta, serviceSchema } from "@/lib/seo";
 import { whatsappUrl } from "@/lib/site";
 import PageHero from "@/components/ui/PageHero";

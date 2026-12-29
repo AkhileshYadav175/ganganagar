@@ -144,6 +144,17 @@ export default function ScrollAnimations() {
     };
   }, []);
 
+  // Endless CSS loops (the marquee) only run while on screen.
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>(".animate-marquee");
+    if (!els.length) return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.target as HTMLElement).style.animationPlayState = e.isIntersecting ? "running" : "paused";
+    });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
+
   // Every page (first load and each client-side navigation).
   useEffect(() => {
     if (reduced()) return;
