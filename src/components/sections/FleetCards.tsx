@@ -4,6 +4,9 @@ import { ArrowUpRight, Check, Users } from "@/components/ui/icons";
 import { fleet, type Vehicle } from "@/lib/content";
 import EnquiryTrigger from "@/components/enquiry/EnquiryTrigger";
 
+/** On phones the full list starts with the Force Urbania (the user's request). */
+const PHONE_FIRST = "/force-urbania-on-rent/";
+
 /** Vehicle cards: photo + "Details" open the vehicle page, "Get Quote" opens the enquiry popup. */
 export default function FleetCards({ items = fleet }: { items?: Vehicle[] }) {
   return (
@@ -15,7 +18,7 @@ export default function FleetCards({ items = fleet }: { items?: Vehicle[] }) {
             key={v.name}
             className={`group flex flex-col overflow-hidden rounded-2xl border border-ink/5 bg-white p-2.5 shadow-sm transition duration-500 hover:-translate-y-1.5 ${
               wide ? "sm:col-span-2 sm:flex-row" : ""
-            }`}
+            } ${items === fleet && v.href === PHONE_FIRST ? "max-sm:order-first" : ""}`}
           >
             <Link
               href={v.href}
